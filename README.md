@@ -1,2 +1,5 @@
-# ito-trial-impl
-ito 試作: 実装 repo（実装 Issue の置き場）
+# convert-app
+
+CSV (id,name,qty) を JSON に変換する。
+
+    node convert.js data/items.csv
