@@ -1,5 +1,2 @@
-# convert-app
-
-CSV (id,name,qty) を JSON に変換する。
-
-    node convert.js data/items.csv
+# ito-trial-impl
+ito 試用: 実装 repo（実装案は branch に置く）
