@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>買い物リスト</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 28rem; margin: 2rem auto; padding: 0 1rem; }
+  .toolbar { display: flex; gap: .5rem; margin-bottom: 1rem; }
+  ul { list-style: none; margin: 0; padding: 0; border: 1px solid #ccc; border-radius: 6px; }
+  li { display: flex; justify-content: space-between; align-items: center; padding: .5rem .75rem; border-bottom: 1px solid #eee; }
+  li:last-child { border-bottom: 0; }
+  button { font: inherit; padding: .25rem .75rem; cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+</style>
+</head>
+<body>
+<h1>買い物リスト</h1>
+<div class="toolbar">
+  <button type="button" id="sort">名前順に並べ替え</button>
+  <button type="button" id="undo" disabled>元に戻す</button>
+</div>
+<ul id="list"></ul>
+<script>
+(function () {
+  var items = ["牛乳", "パン", "卵", "りんご", "コーヒー"];
+  var previous = null; // 直前の一回分だけ保持する
+  var list = document.getElementById("list");
+  var undoBtn = document.getElementById("undo");
+
+  function render() {
+    list.innerHTML = "";
+    items.forEach(function (name, i) {
+      var li = document.createElement("li");
+      var span = document.createElement("span");
+      span.textContent = name;
+      var up = document.createElement("button");
+      up.type = "button";
+      up.textContent = "上へ";
+      up.addEventListener("click", function () { moveUp(i); });
+      li.appendChild(span);
+      li.appendChild(up);
+      list.appendChild(li);
+    });
+    undoBtn.disabled = previous === null;
+  }
+
+  function moveUp(i) {
+    if (i <= 0) return;
+    previous = items.slice();
+    var t = items[i - 1]; items[i - 1] = items[i]; items[i] = t;
+    render();
+  }
+
+  document.getElementById("sort").addEventListener("click", function () {
+    previous = items.slice();
+    items = items.slice().sort(function (a, b) { return a.localeCompare(b, "ja"); });
+    render();
+  });
+
+  undoBtn.addEventListener("click", function () {
+    if (previous === null) return;
+    items = previous;
+    previous = null;
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
