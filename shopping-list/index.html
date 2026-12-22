@@ -104,7 +104,7 @@
 
   list.addEventListener("click", event => {
     const pressed = event.target.closest("button");
-    if (!pressed) return;
+    if (!pressed || pressed.disabled) return;
     const li = pressed.closest("li");
     const order = rows();
     const from = order.indexOf(li);
