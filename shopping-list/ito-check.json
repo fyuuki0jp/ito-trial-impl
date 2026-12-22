@@ -1,0 +1,15 @@
+{
+  "items": "#list > li",
+  "label": ".name",
+  "moveUp": {
+    "click": "button.up"
+  },
+  "steps": {
+    "名前順に並べ替え": {
+      "click": "#sort"
+    },
+    "元に戻す": {
+      "click": "#undo"
+    }
+  }
+}

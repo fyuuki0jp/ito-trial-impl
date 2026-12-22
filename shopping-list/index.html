@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>買い物リスト</title>
+<style>
+  body { margin: 0; font-family: system-ui, sans-serif; color: #1f2328; background: #fff; }
+  main { max-width: 420px; margin: 0 auto; padding: 24px 16px; }
+  h1 { font-size: 22px; margin: 0 0 16px; }
+  button { font: inherit; border: 1px solid #c9ced6; border-radius: 6px; background: #fff; color: inherit; cursor: pointer; }
+  button:hover:enabled { background: #f2f4f7; }
+  button:disabled { color: #b4bac2; border-color: #e3e6ea; cursor: default; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .toolbar button { padding: 8px 14px; }
+  ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid #e3e6ea; }
+  li { display: flex; align-items: center; gap: 8px; padding: 8px 4px; border-bottom: 1px solid #e3e6ea; background: #fff; }
+  .name { flex: 1; }
+  li button { width: 36px; height: 36px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>買い物リスト</h1>
+  <div class="toolbar">
+    <button type="button" id="sort">名前順に並べ替え</button>
+    <button type="button" id="undo" disabled>元に戻す</button>
+  </div>
+  <ul id="list"></ul>
+</main>
+<script>
+(() => {
+  // 漢字は文字コード順だと読みの順にならないため、読みで並べる
+  const items = [
+    ["牛乳", "ぎゅうにゅう"],
+    ["卵", "たまご"],
+    ["パン", "ぱん"],
+    ["りんご", "りんご"],
+    ["コーヒー", "こーひー"],
+  ];
+  const list = document.getElementById("list");
+  const sortButton = document.getElementById("sort");
+  const undoButton = document.getElementById("undo");
+  const collator = new Intl.Collator("ja");
+  let beforeSort = null; // 並べ替える直前の順番
+
+  const rows = () => Array.from(list.children);
+  const byName = () => rows().sort((a, b) => collator.compare(a.dataset.reading, b.dataset.reading));
+
+  function button(className, text, label) {
+    const el = document.createElement("button");
+    el.type = "button";
+    el.className = className;
+    el.textContent = text;
+    el.setAttribute("aria-label", label);
+    el.title = text === "↑" ? "上へ移動" : "下へ移動";
+    return el;
+  }
+
+  for (const [name, reading] of items) {
+    const li = document.createElement("li");
+    li.dataset.reading = reading;
+    const span = document.createElement("span");
+    span.className = "name";
+    span.textContent = name;
+    li.append(span, button("up", "↑", name + "を上へ移動"), button("down", "↓", name + "を下へ移動"));
+    list.append(li);
+  }
+
+  function refresh() {
+    const current = rows();
+    current.forEach((li, i) => {
+      li.querySelector(".up").disabled = i === 0;
+      li.querySelector(".down").disabled = i === current.length - 1;
+    });
+    sortButton.disabled = byName().every((li, i) => li === current[i]);
+    undoButton.disabled = beforeSort === null;
+  }
+
+  // 順番はすぐに入れ替え、見た目だけ元の位置から滑らせる
+  function reorder(order) {
+    const tops = new Map(rows().map(li => [li, li.getBoundingClientRect().top]));
+    list.append(...order);
+    refresh();
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    for (const li of order) {
+      const dy = tops.get(li) - li.getBoundingClientRect().top;
+      if (dy) li.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], { duration: 200, easing: "ease-out" });
+    }
+  }
+
+  sortButton.addEventListener("click", () => {
+    beforeSort = rows();
+    reorder(byName());
+    undoButton.focus();
+  });
+
+  undoButton.addEventListener("click", () => {
+    const order = beforeSort;
+    beforeSort = null;
+    reorder(order);
+    sortButton.focus();
+  });
+
+  list.addEventListener("click", event => {
+    const pressed = event.target.closest("button");
+    if (!pressed) return;
+    const li = pressed.closest("li");
+    const order = rows();
+    const from = order.indexOf(li);
+    const to = from + (pressed.classList.contains("up") ? -1 : 1);
+    [order[from], order[to]] = [order[to], order[from]];
+    beforeSort = null; // 手で動かした後に戻すと、その移動が消えてしまう
+    reorder(order);
+    (pressed.disabled ? li.querySelector("button:enabled") : pressed).focus();
+  });
+
+  refresh();
+})();
+</script>
+</body>
+</html>
